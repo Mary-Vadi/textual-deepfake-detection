@@ -1,0 +1,17 @@
+# Balanced sample of MAGE (Li et al., 2024). Runs on CPU; a free Colab GPU is faster.
+dataset: mage
+n_train: 3000
+n_val: 1200
+n_test: 1500
+n_ood: 600          # per OOD file: unseen domains, GPT-4, and GPT-4 paraphrased
+min_words: 40
+agents: [stylometric, statistical, semantic]
+lm: gpt2
+embedder: sentence-transformers/all-MiniLM-L6-v2
+max_tokens: 512
+target_fpr: 0.05    # at most ~5% of human validation texts flagged as AI
+target_miss: 0.05
+seed: 13
+cache_dir: data/cache
+models_dir: models
+results_dir: results
