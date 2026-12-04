@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>textsleuth</title>
+<style>
+  :root {
+    --bg: #fafaf8; --fg: #1d1d1b; --muted: #6b6b66; --line: #e2e1dc; --card: #fff;
+    --ai: #b5452c; --ai-bg: #fbeae5; --human: #2f6f4f; --human-bg: #e4f2ea;
+    --unsure: #8a6d1a; --unsure-bg: #f8f0d8; --mixed: #5b4a9e; --mixed-bg: #ece9f8;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+         font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  textarea { width: 100%; min-height: 220px; padding: 12px; border: 1px solid var(--line);
+             border-radius: 8px; font: inherit; resize: vertical; background: var(--card); }
+  .row { display: flex; gap: 12px; align-items: center; margin: 10px 0 24px; flex-wrap: wrap; }
+  button { padding: 8px 18px; border-radius: 8px; border: 1px solid var(--fg); background: var(--fg);
+           color: #fff; font: inherit; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: wait; }
+  label { color: var(--muted); font-size: 14px; }
+  .count { margin-left: auto; color: var(--muted); font-size: 13px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+          padding: 16px 18px; margin-bottom: 14px; }
+  .verdict { display: inline-block; padding: 3px 12px; border-radius: 999px; font-weight: 600; }
+  .v-ai { color: var(--ai); background: var(--ai-bg); }
+  .v-human { color: var(--human); background: var(--human-bg); }
+  .v-uncertain { color: var(--unsure); background: var(--unsure-bg); }
+  .v-mixed { color: var(--mixed); background: var(--mixed-bg); }
+  .bar { position: relative; height: 10px; background: #eeede9; border-radius: 5px; margin: 14px 0 6px; }
+  .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; background: var(--fg); }
+  .tick { position: absolute; top: -4px; width: 2px; height: 18px; background: var(--muted); }
+  .scale { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+  .agents { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .agents .card { margin: 0; }
+  .agent-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .agent-name { font-weight: 600; text-transform: capitalize; }
+  .meta { color: var(--muted); font-size: 13px; }
+  ul { margin: 8px 0 0; padding-left: 18px; }
+  li { font-size: 13.5px; margin-bottom: 4px; }
+  .skipped { color: var(--muted); font-style: italic; font-size: 14px; }
+  .highlight { white-space: pre-wrap; font-size: 14px; }
+  mark { border-radius: 3px; padding: 0 1px; }
+  details summary { cursor: pointer; color: var(--muted); }
+  ol { margin: 8px 0 0; padding-left: 22px; font-size: 13.5px; }
+  .error { color: var(--ai); }
+  h2 { font-size: 16px; margin: 26px 0 10px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>textsleuth</h1>
+  <p class="sub">Three analysts read the text (statistical, stylometric, semantic) and a meta-agent weighs what they say.</p>
+
+  <textarea id="text" placeholder="Paste at least a paragraph of English text. Longer is better: 150+ words gives the analysts enough to work with."></textarea>
+  <div class="row">
+    <button id="go">Analyse</button>
+    <label><input type="checkbox" id="scan" checked> check for mixed authorship</label>
+    <span class="count" id="count">0 words</span>
+  </div>
+
+  <div id="out"></div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const pct = (x) => (x * 100).toFixed(0) + "%";
+const LABELS = { ai: "Likely AI-generated", human: "Likely human-written",
+                 mixed: "Probably mixed authorship", uncertain: "Uncertain" };
+
+$("text").addEventListener("input", () => {
+  const n = ($("text").value.match(/\S+/g) || []).length;
+  $("count").textContent = n + " words";
+});
+
+$("go").addEventListener("click", async () => {
+  const text = $("text").value.trim();
+  if (!text) { $("out").innerHTML = '<p class="error">Paste some text first.</p>'; return; }
+  $("go").disabled = true;
+  $("go").textContent = "Analysing...";
+  try {
+    const r = await fetch("/analyse", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, scan_segments: $("scan").checked }),
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.detail || r.statusText);
+    render(data, text);
+  } catch (e) {
+    $("out").innerHTML = `<p class="error">${esc(e.message)}</p>`;
+  } finally {
+    $("go").disabled = false;
+    $("go").textContent = "Analyse";
+  }
+});
+
+function render(d, text) {
+  const p = d.probability;
+  let html = `<div class="card">
+    <span class="verdict v-${d.verdict}">${LABELS[d.verdict]}</span>
+    <span class="meta">&nbsp; P(AI) ${p == null ? "n/a" : p.toFixed(2)} &middot; ${d.elapsed_ms} ms</span>`;
+  if (p != null) {
+    const t = d.thresholds;
+    const middle = t.t_ai > t.t_human
+      ? `grey zone ${t.t_human.toFixed(2)} to ${t.t_ai.toFixed(2)}`
+      : `decision threshold ${t.t_ai.toFixed(2)}`;
+    html += `<div class="bar"><div class="fill" style="width:${pct(p)}"></div>
+      <div class="tick" style="left:${pct(t.t_human)}" title="human threshold"></div>
+      <div class="tick" style="left:${pct(t.t_ai)}" title="AI threshold"></div></div>
+      <div class="scale"><span>human</span><span>${middle}</span><span>AI</span></div>`;
+  }
+  html += `<p>${esc(d.explanation)}</p></div>`;
+
+  html += `<h2>Analysts</h2><div class="agents">`;
+  for (const f of d.findings) {
+    if (f.probability == null) {
+      html += `<div class="card"><div class="agent-name">${esc(f.agent)}</div>
+        <p class="skipped">Skipped: ${esc(f.skipped)}</p></div>`;
+      continue;
+    }
+    const w = d.weights[f.agent] || 0;
+    html += `<div class="card">
+      <div class="agent-head"><span class="agent-name">${esc(f.agent)}</span>
+        <span class="meta">weight ${pct(w)}</span></div>
+      <div class="bar"><div class="fill" style="width:${pct(f.probability)}"></div></div>
+      <div class="meta">P(AI) ${f.probability.toFixed(2)} &middot; reliability ${f.reliability.toFixed(2)}</div>
+      <ul>${f.evidence.map((e) => `<li>${esc(e)}</li>`).join("")}</ul></div>`;
+  }
+  html += `</div>`;
+
+  if (d.segments && d.segments.length) {
+    html += `<h2>Where it looks AI-written</h2><div class="card highlight">${highlight(text, d)}</div>`;
+  }
+  html += `<details class="card"><summary>Meta-agent trace</summary>
+    <ol>${d.trace.map((t) => `<li>${esc(t)}</li>`).join("")}</ol></details>`;
+  $("out").innerHTML = html;
+}
+
+// Colour each character by the highest-scoring window that covers it.
+function highlight(text, d) {
+  const score = new Array(text.length).fill(null);
+  for (const s of d.segments) {
+    for (let i = s.start; i < s.end; i++) {
+      if (score[i] == null || s.probability > score[i]) score[i] = s.probability;
+    }
+  }
+  const colour = (v) => v == null ? null
+    : v >= d.thresholds.t_ai ? "var(--ai-bg)"
+    : v <= d.thresholds.t_human ? "var(--human-bg)" : "var(--unsure-bg)";
+  let out = "", i = 0;
+  while (i < text.length) {
+    const c = colour(score[i]);
+    let j = i;
+    while (j < text.length && colour(score[j]) === c) j++;
+    const chunk = esc(text.slice(i, j));
+    out += c ? `<mark style="background:${c}">${chunk}</mark>` : chunk;
+    i = j;
+  }
+  return out;
+}
+</script>
+</body>
+</html>
