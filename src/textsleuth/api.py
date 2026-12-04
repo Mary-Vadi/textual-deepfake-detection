@@ -39,7 +39,7 @@ def create_app(detector: MetaAgent | None = None, models_dir: str | None = None)
                 state["error"] = f"no trained models in '{path}'; run `textsleuth train` first"
         yield
 
-    app = FastAPI(title="textsleuth", version=__version__, lifespan=lifespan)
+    app = FastAPI(title="TextSleuth", version=__version__, lifespan=lifespan)
 
     @app.get("/health")
     def health():

@@ -35,7 +35,7 @@ def test_empty_text_is_rejected(client):
 
 def test_index_page(client):
     r = client.get("/")
-    assert r.status_code == 200 and "textsleuth" in r.text
+    assert r.status_code == 200 and "TextSleuth" in r.text
 
 
 def test_not_ready_without_models(tmp_path):
