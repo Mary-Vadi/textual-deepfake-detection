@@ -6,7 +6,7 @@ ENV PIP_NO_CACHE_DIR=1 \
     TEXTSLEUTH_MODELS_DIR=/app/models
 
 WORKDIR /app
-
+ 
 # CPU build of torch keeps the image around 2 GB instead of 6+.
 RUN pip install torch --index-url https://download.pytorch.org/whl/cpu
 
