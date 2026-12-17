@@ -8,7 +8,7 @@ min_words: 40
 agents: [stylometric, statistical, semantic]
 lm: Qwen/Qwen2.5-1.5B
 embedder: sentence-transformers/all-mpnet-base-v2
-max_tokens: 512
+max_tokens: 512 
 target_fpr: 0.05
 target_miss: 0.05
 seed: 13
