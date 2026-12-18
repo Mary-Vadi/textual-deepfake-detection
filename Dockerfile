@@ -5,7 +5,7 @@ ENV PIP_NO_CACHE_DIR=1 \
     HF_HOME=/app/.cache/huggingface \
     TEXTSLEUTH_MODELS_DIR=/app/models
 
-WORKDIR /app
+WORKDIR /app 
  
 # CPU build of torch keeps the image around 2 GB instead of 6+.
 RUN pip install torch --index-url https://download.pytorch.org/whl/cpu
