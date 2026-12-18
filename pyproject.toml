@@ -7,7 +7,7 @@ name = "textsleuth"
 version = "0.1.0"
 description = "Multi-agent detection of AI-generated text: statistical, stylometric and semantic analysts with a meta-agent that weighs them."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.10" 
 license = { text = "MIT" }
 authors = [{ name = "Maryam Vadikheil" }]
 keywords = ["ai-generated-text", "detection", "nlp", "llm", "multi-agent", "stylometry"]
