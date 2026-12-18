@@ -4,7 +4,7 @@ n_train: 12000
 n_val: 4000
 n_test: 6000
 n_ood: 2000
-min_words: 40
+min_words: 40 
 agents: [stylometric, statistical, semantic]
 lm: Qwen/Qwen2.5-1.5B
 embedder: sentence-transformers/all-mpnet-base-v2 
