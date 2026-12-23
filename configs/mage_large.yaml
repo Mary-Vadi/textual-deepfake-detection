@@ -5,7 +5,7 @@ n_val: 4000
 n_test: 6000
 n_ood: 2000
 min_words: 40 
-agents: [stylometric, statistical, semantic]
+agents: [stylometric, statistical, semantic] 
 lm: Qwen/Qwen2.5-1.5B
 embedder: sentence-transformers/all-mpnet-base-v2 
 max_tokens: 512 
