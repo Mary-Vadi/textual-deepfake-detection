@@ -2,7 +2,7 @@
 
 [![tests](https://github.com/Mary-Vadi/textual-deepfake-detection/actions/workflows/ci.yml/badge.svg)](https://github.com/Mary-Vadi/textual-deepfake-detection/actions/workflows/ci.yml)
 ![python](https://img.shields.io/badge/python-3.10%2B-blue)
-![license](https://img.shields.io/badge/license-MIT-green)
+![license](https://img.shields.io/badge/license-MIT-green) 
 
 A detector for AI-generated text built as a small team of agents. Three analysts each look at the text from a different angle (how predictable it is to a language model, how it is written, and what it says), and a meta-agent decides how much to trust each of them for this particular text before giving a verdict. When the analysts disagree, the meta-agent checks the text window by window to see whether only part of it was generated. 
 
