@@ -2,7 +2,7 @@
 requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
-[project]
+[project] 
 name = "textsleuth"
 version = "0.1.0"
 description = "Multi-agent detection of AI-generated text: statistical, stylometric and semantic analysts with a meta-agent that weighs them."
