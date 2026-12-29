@@ -3,7 +3,7 @@ FROM python:3.11-slim
 ENV PIP_NO_CACHE_DIR=1 \
     PYTHONUNBUFFERED=1 \
     HF_HOME=/app/.cache/huggingface \
-    TEXTSLEUTH_MODELS_DIR=/app/models
+    TEXTSLEUTH_MODELS_DIR=/app/models 
 
 WORKDIR /app 
  
