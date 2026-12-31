@@ -2,7 +2,7 @@
 dataset: mage
 n_train: 12000
 n_val: 4000
-n_test: 6000
+n_test: 6000 
 n_ood: 2000
 min_words: 40  
 agents: [stylometric, statistical, semantic] 
